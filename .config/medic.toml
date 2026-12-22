@@ -1,0 +1,31 @@
+[doctor]
+checks = [
+  { check = "homebrew" },
+  { name = "Neovim 0.13 or later", shell = "nvim --clean --headless +'if !has(\"nvim-0.13\") | cquit | endif' +qall", remedy = "brew upgrade neovim" },
+]
+
+[test]
+checks = [
+  { name = "Tests", shell = "nvim -l tests/run.lua", verbose = true },
+]
+
+[audit]
+checks = [
+  { name = "Check formatting", shell = "stylua --check .", remedy = "stylua .", verbose = true },
+  { name = "Lint", shell = "bin/dev/lint", verbose = true },
+]
+
+[update]
+steps = [
+  { step = "git", command = "pull" },
+  { doctor = {} },
+]
+
+[shipit]
+steps = [
+  { audit = {} },
+  { update = {} },
+  { test = {} },
+  { step = "git", command = "push" },
+  { step = "github", command = "link-to-actions", verbose = true },
+]

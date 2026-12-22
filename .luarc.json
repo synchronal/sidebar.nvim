@@ -1,0 +1,15 @@
+{
+  "runtime.version": "LuaJIT",
+  "diagnostics.severity": {
+    "code-after-break": "Warning",
+    "empty-block": "Warning",
+    "redundant-return": "Warning",
+    "unreachable-code": "Warning",
+    "unused-function": "Warning",
+    "unused-label": "Warning",
+    "unused-local": "Warning",
+    "unused-vararg": "Warning"
+  },
+  "workspace.library": ["$VIMRUNTIME"],
+  "workspace.checkThirdParty": false
+}

@@ -1,0 +1,58 @@
+name: Test & Audit
+
+on:
+  push:
+    branches: [ "main", "ci-*" ]
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - os: ubuntu-latest
+          nvim: nvim-linux-x86_64
+        - os: macos-latest
+          nvim: nvim-macos-arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - name: Install latest Neovim
+      run: |
+        curl -fsSL "https://github.com/neovim/neovim/releases/latest/download/${{ matrix.nvim }}.tar.gz" | tar xz -C "$RUNNER_TEMP"
+        echo "$RUNNER_TEMP/${{ matrix.nvim }}/bin" >> "$GITHUB_PATH"
+    - name: Run tests
+      run: |
+        nvim --version
+        nvim -l tests/run.lua
+
+  audit:
+    runs-on: ubuntu-latest
+    env:
+      LUA_LANGUAGE_SERVER_VERSION: 3.19.4
+      STYLUA_VERSION: 2.7.0
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - name: Install latest Neovim
+      run: |
+        curl -fsSL https://github.com/neovim/neovim/releases/latest/download/nvim-linux-x86_64.tar.gz | tar xz -C "$RUNNER_TEMP"
+        echo "$RUNNER_TEMP/nvim-linux-x86_64/bin" >> "$GITHUB_PATH"
+    - name: Install StyLua
+      run: |
+        curl -fsSL -o "$RUNNER_TEMP/stylua.zip" "https://github.com/JohnnyMorganz/StyLua/releases/download/v${STYLUA_VERSION}/stylua-linux-x86_64.zip"
+        unzip "$RUNNER_TEMP/stylua.zip" -d "$RUNNER_TEMP/stylua"
+        echo "$RUNNER_TEMP/stylua" >> "$GITHUB_PATH"
+    - name: Install lua-language-server
+      run: |
+        mkdir "$RUNNER_TEMP/lua-language-server"
+        curl -fsSL "https://github.com/LuaLS/lua-language-server/releases/download/${LUA_LANGUAGE_SERVER_VERSION}/lua-language-server-${LUA_LANGUAGE_SERVER_VERSION}-linux-x64.tar.gz" | tar xz -C "$RUNNER_TEMP/lua-language-server"
+        echo "$RUNNER_TEMP/lua-language-server/bin" >> "$GITHUB_PATH"
+    - name: Check formatting
+      run: stylua --check .
+    - name: Lint
+      run: bin/dev/lint

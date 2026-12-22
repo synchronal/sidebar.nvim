@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+
+# Type checks and lints the Lua sources against the installed Neovim's runtime.
+
+set -e
+
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
+
+VIMRUNTIME="$(nvim --clean --headless +'lua io.stdout:write(vim.env.VIMRUNTIME)' +qa)"
+export VIMRUNTIME
+
+lua-language-server --check . --checklevel=Warning
