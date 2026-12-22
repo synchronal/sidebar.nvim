@@ -37,7 +37,7 @@ See [`:help sidebar-nvim`] for all commands and functions.
 
 ## Development
 
-Development uses [medic]://github.com/synchronal/medic-rs):
+Development uses [medic]:
 
 ```shell
 brew install synchronal/tap/medic
@@ -50,12 +50,11 @@ medic shipit # audit, update, test, and push
 
 `nvim -l tests/run.lua tests/tree_test.lua` runs a single test file.
 
-
 ## References
 
 - [sidebar-nvim/sidebar.nvim] - Archived project that inspired this.
-  
-[medic]: https://github.com/synchronal/medic-rs)
+
+[medic]: https://github.com/synchronal/medic-rs
 [nvim-web-devicons]: https://github.com/nvim-tree/nvim-web-devicons
 [sidebar-nvim/sidebar.nvim]: https://github.com/sidebar-nvim/sidebar.nvim
 [`:help sidebar-nvim`]: doc/sidebar-nvim.txt
