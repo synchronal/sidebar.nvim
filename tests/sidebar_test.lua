@@ -1,5 +1,5 @@
 local helpers = require('helpers')
-local sidebar = require('sidebar-nvim')
+local sidebar = require('sidebar')
 
 local api = vim.api
 local eq = helpers.eq
@@ -7,7 +7,7 @@ local eq = helpers.eq
 ---@return integer
 local function sidebar_window()
   for _, win in ipairs(api.nvim_tabpage_list_wins(0)) do
-    if vim.bo[api.nvim_win_get_buf(win)].filetype == 'SidebarNvim' then
+    if vim.bo[api.nvim_win_get_buf(win)].filetype == 'sidebar' then
       return win
     end
   end
@@ -75,17 +75,17 @@ return {
   end, { initial_width = 25 }),
 
   ['commands open, resize, focus, toggle and close'] = with({}, function()
-    vim.cmd.SidebarNvimOpen()
+    vim.cmd.SidebarOpen()
     eq(true, sidebar.is_open())
-    vim.cmd.SidebarNvimResize('15')
+    vim.cmd.SidebarResize('15')
     eq(15, sidebar_width())
-    vim.cmd.SidebarNvimFocus()
+    vim.cmd.SidebarFocus()
     eq(sidebar_window(), api.nvim_get_current_win())
-    vim.cmd.SidebarNvimToggle()
+    vim.cmd.SidebarToggle()
     eq(false, sidebar.is_open())
-    vim.cmd.SidebarNvimToggle()
+    vim.cmd.SidebarToggle()
     eq(15, sidebar_width())
-    vim.cmd.SidebarNvimClose()
+    vim.cmd.SidebarClose()
     eq(false, sidebar.is_open())
   end),
 
@@ -189,7 +189,7 @@ return {
   ['refuses to display other buffers'] = with({ 'a' }, function(dir)
     sidebar.focus()
     eq(false, pcall(vim.cmd.edit, dir .. '/a'))
-    eq('SidebarNvim', vim.bo.filetype)
+    eq('sidebar', vim.bo.filetype)
   end),
 
   ['closes with the last other window in a tabpage'] = with({}, function()
@@ -222,7 +222,7 @@ return {
 
   ['keeps its highlights when the colorscheme changes'] = with({}, function()
     vim.cmd.colorscheme('habamax')
-    eq('Directory', api.nvim_get_hl(0, { name = 'SidebarNvimSectionTitle' }).link)
+    eq('Directory', api.nvim_get_hl(0, { name = 'SidebarTitle' }).link)
   end),
 
   ['rejects invalid configuration'] = with({}, function()

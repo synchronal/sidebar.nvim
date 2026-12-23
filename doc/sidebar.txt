@@ -1,11 +1,11 @@
-*sidebar-nvim.txt*  A sidebar that lists the files in the working directory
+*sidebar.txt*  A sidebar that lists the files in the working directory
 
 Requires Nvim 0.13 or later.
 
                                       Type |gO| to see the table of contents.
 
 ==============================================================================
-USAGE                                                           *sidebar-nvim*
+USAGE                                                                *sidebar*
 
 The sidebar lists the current tabpage's working directory (|:cd| or |:tcd|;
 |:lcd| is ignored), and updates as files change on disk. While open in one
@@ -13,56 +13,54 @@ tabpage, it opens in every other tabpage you enter.
 
 Mappings in the sidebar:
 
-    <CR>, e     Open the file under the cursor in the previous window, or
+    <CR>        Open the file under the cursor in the previous window, or
                 expand or collapse the directory under the cursor.
     q           Close the sidebar.
 
-Its buffer has the filetype "SidebarNvim". To add mappings: >lua
+Its buffer has the filetype "sidebar". To add mappings: >lua
 
     vim.api.nvim_create_autocmd('FileType', {
-      pattern = 'SidebarNvim',
+      pattern = 'sidebar',
       callback = function(args)
         local opts = { buf = args.buf }
-        vim.keymap.set('n', 'R', '<Cmd>SidebarNvimUpdate<CR>', opts)
+        vim.keymap.set('n', 'R', '<Cmd>SidebarUpdate<CR>', opts)
       end,
     })
 <
 ==============================================================================
-CONFIGURATION                                            *sidebar-nvim-config*
+CONFIGURATION                                                 *sidebar-config*
 
 `setup()` is only needed to change these defaults: >lua
 
-    require('sidebar-nvim').setup({
+    require('sidebar').setup({
       -- Open the sidebar when Nvim starts.
       open = false,
       -- "left" or "right".
       side = 'left',
       -- Width in columns.
       initial_width = 35,
-      files = {
-        -- List files and directories whose name starts with ".".
-        show_hidden = false,
-        -- Omit absolute paths matching any of these |lua-pattern|s.
-        ignored_paths = { '%.git$' },
-      },
+      -- List files and directories whose name starts with ".".
+      show_hidden = false,
+      -- Omit absolute paths matching any of these |lua-pattern|s.
+      ignored_paths = { '%.git$' },
     })
 <
 ==============================================================================
-COMMANDS                                               *sidebar-nvim-commands*
+COMMANDS                                                    *sidebar-commands*
 
-Each calls the function of the same name in |sidebar-nvim-functions|.
+Each calls the function of the same name in |sidebar-functions|.
 
-:SidebarNvimOpen                                            *:SidebarNvimOpen*
-:SidebarNvimClose                                          *:SidebarNvimClose*
-:SidebarNvimToggle                                        *:SidebarNvimToggle*
-:SidebarNvimFocus                                          *:SidebarNvimFocus*
-:SidebarNvimUpdate                                        *:SidebarNvimUpdate*
-:SidebarNvimResize {columns}                              *:SidebarNvimResize*
+:SidebarOpen                                                    *:SidebarOpen*
+:SidebarClose                                                  *:SidebarClose*
+:SidebarToggle                                                *:SidebarToggle*
+:SidebarFocus                                                  *:SidebarFocus*
+:SidebarUpdate                                                *:SidebarUpdate*
+:SidebarResize {columns}                                      *:SidebarResize*
 
 ==============================================================================
-FUNCTIONS                                             *sidebar-nvim-functions*
+FUNCTIONS                                                  *sidebar-functions*
 
-Fields of `require('sidebar-nvim')`.
+Fields of `require('sidebar')`.
 
 open({opts})        Opens the sidebar in the current tabpage, entering it only
                     if `opts.focus` is true.
@@ -77,10 +75,10 @@ is_open({opts})     Returns whether the sidebar is open in the current
                     tabpage, or in any if `opts.any_tabpage` is true.
 
 ==============================================================================
-HIGHLIGHTS                                           *sidebar-nvim-highlights*
+HIGHLIGHTS                                                *sidebar-highlights*
 
-SidebarNvimSectionTitle     The working directory. Links to |hl-Directory|.
-SidebarNvimFilesDirectory   Directories. Links to SidebarNvimSectionTitle.
-SidebarNvimError            Unreadable directories. Links to DiagnosticError.
+SidebarTitle        The working directory. Links to |hl-Directory|.
+SidebarDirectory    Directories. Links to |hl-Directory|.
+SidebarError        Unreadable directories. Links to DiagnosticError.
 
  vim:tw=78:ts=8:et:ft=help:norl:

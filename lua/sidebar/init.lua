@@ -1,12 +1,12 @@
-local config = require('sidebar-nvim.config')
-local tree = require('sidebar-nvim.tree')
-local watcher = require('sidebar-nvim.watcher')
+local config = require('sidebar.config')
+local tree = require('sidebar.tree')
+local watcher = require('sidebar.watcher')
 
 local api = vim.api
 
 local M = {}
 
-local ns = api.nvim_create_namespace('sidebar-nvim')
+local ns = api.nvim_create_namespace('sidebar')
 
 local options ---@type sidebar.Config?
 local width ---@type integer
@@ -18,9 +18,9 @@ local expanded = {} ---@type table<string, true>
 local HEADER_LINES = 1
 
 local highlights = {
-  SidebarNvimSectionTitle = 'Directory',
-  SidebarNvimFilesDirectory = 'SidebarNvimSectionTitle',
-  SidebarNvimError = 'DiagnosticError',
+  SidebarTitle = 'Directory',
+  SidebarDirectory = 'Directory',
+  SidebarError = 'DiagnosticError',
 }
 
 local window_options = {
@@ -89,10 +89,10 @@ local function format_entry(entry)
 
   if entry.type == 'directory' then
     local text = indent .. (expanded[entry.path] and '▾ ' or '▸ ') .. name
-    return text, 'SidebarNvimFilesDirectory', #text
+    return text, 'SidebarDirectory', #text
   elseif entry.type == 'error' then
     local text = indent .. '  ' .. name
-    return text, 'SidebarNvimError', #text
+    return text, 'SidebarError', #text
   end
 
   local has_devicons, devicons = pcall(require, 'nvim-web-devicons')
@@ -115,11 +115,11 @@ end
 local function render(win, root)
   local selected = entry_at_cursor(win)
 
-  entries = tree.list(root, expanded, ensure_setup().files)
+  entries = tree.list(root, expanded, ensure_setup())
 
   local title = vim.fn.strtrans(vim.fn.fnamemodify(root, ':~'))
   local lines = { title }
-  local marks = { { highlight = 'SidebarNvimSectionTitle', end_col = #title } }
+  local marks = { { highlight = 'SidebarTitle', end_col = #title } }
   for _, entry in ipairs(entries) do
     local text, highlight, end_col = format_entry(entry)
     table.insert(lines, text)
@@ -224,10 +224,9 @@ local function ensure_buffer()
   buf = api.nvim_create_buf(false, true)
   entries = {}
   vim.bo[buf].modifiable = false
-  vim.bo[buf].filetype = 'SidebarNvim'
+  vim.bo[buf].filetype = 'sidebar'
 
   vim.keymap.set('n', '<CR>', activate, { buf = buf, nowait = true, desc = 'Open entry' })
-  vim.keymap.set('n', 'e', activate, { buf = buf, nowait = true, desc = 'Open entry' })
   vim.keymap.set('n', 'q', M.close, { buf = buf, nowait = true, desc = 'Close sidebar' })
   return buf
 end
@@ -314,7 +313,7 @@ local function on_quit_pre()
 end
 
 local function create_autocmds()
-  local group = api.nvim_create_augroup('sidebar-nvim', { clear = true })
+  local group = api.nvim_create_augroup('sidebar', { clear = true })
 
   ---@param events vim.api.keyset.events|vim.api.keyset.events[]
   ---@param callback fun()
@@ -345,7 +344,7 @@ local function create_autocmds()
   end)
 end
 
----@param opts? table See |sidebar-nvim-config|
+---@param opts? table See |sidebar-config|
 function M.setup(opts)
   options = config.resolve(opts)
   width = options.initial_width
@@ -360,7 +359,7 @@ function M.setup(opts)
       M.open()
     else
       api.nvim_create_autocmd('VimEnter', {
-        group = 'sidebar-nvim',
+        group = 'sidebar',
         once = true,
         callback = function()
           M.open()

@@ -8,32 +8,29 @@ With `vim.pack`:
 
 ```lua
 vim.pack.add({ 'https://github.com/synchronal/sidebar.nvim' })
-require('sidebar-nvim').setup()
+require('sidebar').setup()
 ```
 
 File icons appear if [nvim-web-devicons] is installed.
 
 ## Usage
 
-`:SidebarNvimToggle` opens and closes the sidebar. In it, `<CR>` or `e` opens
-the file, or expands the directory, under the cursor, and `q` closes the
-sidebar.
+`:SidebarToggle` opens and closes the sidebar. In it, `<CR>` opens the file,
+or expands the directory, under the cursor, and `q` closes the sidebar.
 
 Default options:
 
 ```lua
-require('sidebar-nvim').setup({
+require('sidebar').setup({
   open = false, -- open when Neovim starts
   side = 'left', -- or 'right'
   initial_width = 35,
-  files = {
-    show_hidden = false, -- list names starting with "."
-    ignored_paths = { '%.git$' }, -- Lua patterns, matched against absolute paths
-  },
+  show_hidden = false, -- list names starting with "."
+  ignored_paths = { '%.git$' }, -- Lua patterns, matched against absolute paths
 })
 ```
 
-See [`:help sidebar-nvim`] for all commands and functions.
+See [`:help sidebar`] for all commands and functions.
 
 ## Development
 
@@ -57,4 +54,4 @@ medic shipit # audit, update, test, and push
 [medic]: https://github.com/synchronal/medic-rs
 [nvim-web-devicons]: https://github.com/nvim-tree/nvim-web-devicons
 [sidebar-nvim/sidebar.nvim]: https://github.com/sidebar-nvim/sidebar.nvim
-[`:help sidebar-nvim`]: doc/sidebar-nvim.txt
+[`:help sidebar`]: doc/sidebar.txt

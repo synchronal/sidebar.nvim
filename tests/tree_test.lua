@@ -1,10 +1,10 @@
 local helpers = require('helpers')
-local tree = require('sidebar-nvim.tree')
+local tree = require('sidebar.tree')
 
 local eq = helpers.eq
 
 ---@param overrides? table
----@return sidebar.FilesConfig
+---@return sidebar.Config
 local function options(overrides)
   return vim.tbl_extend('force', { show_hidden = false, ignored_paths = {} }, overrides or {})
 end

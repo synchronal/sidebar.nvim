@@ -22,7 +22,7 @@ end
 
 ---@param name string
 ---@param path string
----@param opts sidebar.FilesConfig
+---@param opts sidebar.Config
 ---@return boolean
 local function is_visible(name, path, opts)
   if not opts.show_hidden and vim.startswith(name, '.') then
@@ -40,7 +40,7 @@ end
 --- Directories sort before files; both sort by name.
 ---@param dir string
 ---@param expanded table<string, true>
----@param opts sidebar.FilesConfig
+---@param opts sidebar.Config
 ---@param depth? integer
 ---@return sidebar.Entry[]
 function M.list(dir, expanded, opts, depth)

@@ -12,7 +12,7 @@ local root = vim.fs.dirname(vim.fs.dirname(vim.fs.abspath(script)))
 local function run_file(file)
   vim.opt.runtimepath:prepend(root)
   package.path = root .. '/tests/?.lua;' .. package.path
-  vim.cmd.runtime('plugin/sidebar-nvim.lua')
+  vim.cmd.runtime('plugin/sidebar.lua')
 
   local tests = dofile(file)
   local names = vim.tbl_keys(tests)
