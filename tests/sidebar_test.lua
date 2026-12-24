@@ -225,6 +225,39 @@ return {
     eq('Directory', api.nvim_get_hl(0, { name = 'SidebarTitle' }).link)
   end),
 
+  ['blends icon colors with the foreground, following the colorscheme'] = with({ 'a' }, function()
+    local function define_icon()
+      api.nvim_set_hl(0, 'DevIconA', { fg = 0xff0000, ctermfg = 9 })
+    end
+    local function icon_highlight()
+      return api.nvim_get_hl(0, { name = 'SidebarDevIconA' })
+    end
+    package.loaded['nvim-web-devicons'] = {
+      get_icon = function()
+        return 'x', 'DevIconA'
+      end,
+    }
+
+    define_icon()
+    api.nvim_set_hl(0, 'Normal', { fg = 0xe0e0e0 })
+    sidebar.open()
+    eq({ fg = 0xf73838, ctermfg = 9 }, icon_highlight())
+
+    local autocmd = api.nvim_create_autocmd('ColorScheme', {
+      callback = function()
+        define_icon()
+        api.nvim_set_hl(0, 'Normal', { fg = 0x202020 })
+      end,
+    })
+    vim.cmd.colorscheme('habamax')
+    local updated = vim.wait(1000, function()
+      return icon_highlight().fg == 0xc70808
+    end)
+    api.nvim_del_autocmd(autocmd)
+    package.loaded['nvim-web-devicons'] = nil
+    assert(updated, 'the icon color did not follow the colorscheme')
+  end),
+
   ['rejects invalid configuration'] = with({}, function()
     eq(false, pcall(sidebar.setup, { side = 'top' }))
   end),

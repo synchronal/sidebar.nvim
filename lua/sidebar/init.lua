@@ -17,6 +17,9 @@ local expanded = {} ---@type table<string, true>
 --- Buffer lines above the first entry.
 local HEADER_LINES = 1
 
+--- Proportion of the `Normal` foreground in icon colors. Lower is more saturated.
+local ICON_BLEND = 0.25
+
 local highlights = {
   SidebarTitle = 'Directory',
   SidebarDirectory = 'Directory',
@@ -78,6 +81,31 @@ local function other_windows()
   end, api.nvim_tabpage_list_wins(0))
 end
 
+--- Copies the highlight group `source`, blending its foreground with that of `Normal`.
+--- Saturated icon colors are hard to read.
+---@param source string
+---@return string name
+local function define_blended_highlight(source)
+  local highlight = api.nvim_get_hl(0, { name = source, link = false })
+  local normal_fg = api.nvim_get_hl(0, { name = 'Normal', link = false }).fg
+    or (vim.o.background == 'dark' and 0xffffff or 0x000000)
+
+  if highlight.fg then
+    local blended = 0
+    for _, shift in ipairs({ 16, 8, 0 }) do
+      local source_channel = bit.band(bit.rshift(highlight.fg, shift), 0xff)
+      local normal_channel = bit.band(bit.rshift(normal_fg, shift), 0xff)
+      local channel = source_channel + (normal_channel - source_channel) * ICON_BLEND
+      blended = blended * 256 + math.floor(channel)
+    end
+    highlight.fg = blended
+  end
+
+  local name = 'Sidebar' .. source
+  api.nvim_set_hl(0, name, highlight --[[@as vim.api.keyset.highlight]])
+  return name
+end
+
 ---@param entry sidebar.Entry
 ---@return string text
 ---@return string? highlight
@@ -99,7 +127,7 @@ local function format_entry(entry)
   if has_devicons then
     local icon, highlight = devicons.get_icon(entry.name, nil, { default = true })
     local prefix = indent .. icon .. ' '
-    return prefix .. name, highlight, #prefix
+    return prefix .. name, highlight and define_blended_highlight(highlight), #prefix
   end
   return indent .. '  ' .. name, nil, 0
 end
@@ -324,6 +352,13 @@ local function create_autocmds()
   on('DirChanged', M.update)
   -- Picks up changes that the watcher missed.
   on({ 'FocusGained', 'VimResume' }, M.update)
+  -- Icon colors depend on the colorscheme. Scheduled so that nvim-web-devicons updates first.
+  on('ColorScheme', vim.schedule_wrap(M.update))
+  api.nvim_create_autocmd('OptionSet', {
+    group = group,
+    pattern = 'background',
+    callback = vim.schedule_wrap(M.update),
+  })
   on('QuitPre', on_quit_pre)
   on('TabEnter', function()
     if M.is_open({ any_tabpage = true }) then
